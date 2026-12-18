@@ -1290,12 +1290,12 @@ function setupAlerts({profile,saveProfile,getQuote,getDominance,rows}){
  }
  function fire(snapshot){
   const list=QRules.evaluate(cfg,snapshot,state);
-  if(list.length&&!document.hidden)note(list.map(i=>i.text).join(' · '));
+  if(list.length&&!document.hidden)note(document.body.classList.contains('masked')?'Сработало правило Quanta':list.map(i=>i.text).join(' · '));
  }
  async function poll(){
   if(!enabled()||document.hidden||document.body.classList.contains('locked')||pending)return;
   const balances={};
-  if(cfg.wallet)for(const r of rows())if(r.fresh)balances[r.id]=r.balance;
+  if(cfg.wallet)for(const r of rows())if(r.balanceFresh)balances[r.id]=r.balance;
   fire({price:getQuote('STRK'),dom:getDominance(),balances});
   if(!(cfg.hour||cfg.candle)||checking||Date.now()<marketCheck)return;
   const batch=revision;
@@ -2244,7 +2244,7 @@ function rows(costs=profile.costs){
  const balanceOK=w=>Number.isFinite(w.balance)&&!w.failed&&w.balanceAt>0&&now-w.balanceAt<=15000&&w.balanceAt<=now+2000;
  function make(id,w,q,ok){
   return {id,balance:w.balance,price:q?.price??null,change:q?.dayKnown===false?null:q?.change??null,
-   cost:costs[id],fresh:balanceOK(w)&&!!ok};
+   cost:costs[id],balanceFresh:balanceOK(w),fresh:balanceOK(w)&&!!ok};
  }
  return [make('strk',strkWallets.strk,s.quote,strkPriceFresh(s)),make('strk4028',strkWallets.strk4028,s.quote,strkPriceFresh(s)),
   make('arb',a,a.quote,a.quote&&validTick(a.at,a.quote.source==='coingecko'?CG_MAX_AGE:BINANCE_MAX_AGE)),
