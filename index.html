@@ -217,7 +217,7 @@ body.masked .legend .secret:after{font-size:10px}
 #seasonSlide .seasonTabs button[aria-pressed=true]{color:#ffc270;background:#ffa31816;border-color:#ffa3184d}
 #seasonSlide .seasonCaption{font-size:11.5px;line-height:1.35;color:#bbb6c7;text-align:center;padding:7px 0}
 #seasonSlide #seasonCapSource[data-state=warn]{color:#ffc270}
-#seasonSlide #seasonTvFrame{display:block;width:100%;height:197px;border:0;border-radius:12px;background:#08080d}
+#seasonSlide #seasonTvFrame{display:block;width:100%;height:200px;margin-top:8px;border:0;border-radius:12px;background:#100e18}
 #seasonSlide .seasonTiles>div:last-child{grid-column:span 2}
 #seasonSlide .seasonTiles>div:last-child,#seasonSlide .seasonPair{display:flex;align-items:center;justify-content:space-between;gap:6px;line-height:1.2}
 #seasonSlide .seasonTiles>div:last-child strong{margin:0;text-align:right;font-size:17px}
@@ -742,8 +742,8 @@ body.masked .q17overlay,body.masked .q17edit,body.masked .q17begin{display:none!
     <button id="seasonGlobalTab" aria-pressed="false" aria-controls="seasonGlobalView">Весь рынок</button>
    </div>
    <div id="seasonTvView">
-    <div class="seasonCaption">Доминация BTC и USDT, % · TOTAL3, USD</div>
-    <iframe id="seasonTvFrame" title="TradingView · BTC.D, USDT.D и TOTAL3" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+    <iframe id="seasonTvFrame" title="TradingView · BTC.D, USDT.D и TOTAL3" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+    <div class="seasonCaption"><a href="https://www.tradingview.com/markets/?utm_source=maximkaufman-spec.github.io&amp;utm_medium=widget_new&amp;utm_campaign=market-quotes" target="_blank" rel="noopener noreferrer nofollow">Данные TradingView</a> · B = млрд долларов</div>
    </div>
    <div id="seasonGlobalView" hidden>
     <div class="seasonCaption" id="seasonCapSource">Запрашиваем данные рынка…</div>
@@ -764,7 +764,7 @@ body.masked .q17overlay,body.masked .q17edit,body.masked .q17begin{display:none!
    <summary>Как читать показатели</summary>
    <p id="seasonMethod">Индекс показывает, какой процент альткоинов из топ-50 обогнал BTC за 90 дней. Стейблкоины и токены, обеспеченные другими активами, исключены.</p>
    <p>До 25 включительно лидирует BTC. От 75 начинается альтсезон. Между этими уровнями нет явного лидера.</p>
-   <p>TradingView считает доли BTC и USDT по 125 крупнейшим монетам. Первое число в строке показывает долю в процентах, второе — её изменение за день. TOTAL3 показывает капитализацию этой группы без BTC и ETH.</p>
+   <p>TradingView считает доли BTC и USDT по 125 крупнейшим монетам. В строках BTC.D и USDT.D смотрите столбец «Значение». Там указана доля в процентах. Изменение за день показано отдельно. TOTAL3 показывает капитализацию этой группы без BTC и ETH.</p>
    <p>Открыть в TradingView · <a href="https://www.tradingview.com/symbols/BTC.D/" target="_blank" rel="noopener noreferrer">BTC.D</a> · <a href="https://www.tradingview.com/symbols/USDT.D/" target="_blank" rel="noopener noreferrer">USDT.D</a> · <a href="https://www.tradingview.com/symbols/TOTAL3/" target="_blank" rel="noopener noreferrer">TOTAL3</a></p>
    <p>На вкладке «Весь рынок» доли рассчитаны по всем активам одного поставщика. Его название и время среза указаны над цифрами. Из-за разного состава рынка значения могут отличаться.</p>
    <p id="seasonRatioSource"></p>
@@ -1936,29 +1936,22 @@ function startSeason({active,getQuote}){
  const {minute,day,marketAge,pos,zone,recent,validScore}=QSeason;
  // Render the exchange's own CRYPTOCAP series in an isolated frame. No portfolio
  // state, stored credentials or wallet addresses are passed to this document.
- const quotes=`<!doctype html><html lang="ru"><head><meta charset="utf-8">
- <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
- <style>*{box-sizing:border-box}html,body{margin:0;color-scheme:dark;font:13px -apple-system,system-ui,sans-serif;color:#c2bfcc;background:#08080d;text-align:center}
- tv-tickers,#msg{display:block;width:100%;height:174px}#msg{display:grid;align-content:center;line-height:1.55;padding:12px}
- [hidden]{display:none!important}a{display:inline-block;color:#ccc7dc;font-size:11px;line-height:20px;text-decoration:none}
- </style></head><body><div id="msg">Загружаем данные TradingView…</div>
- <tv-tickers hidden symbols="CRYPTOCAP:BTC.D,CRYPTOCAP:USDT.D,CRYPTOCAP:TOTAL3" direction="vertical" item-size="compact" theme="dark" hide-chart></tv-tickers>
- <a href="https://www.tradingview.com/markets/cryptocurrencies/dominance/" target="_blank" rel="noopener noreferrer">Данные TradingView ↗</a>
- <script type="module">
- const msg=document.getElementById('msg'),widget=document.querySelector('tv-tickers');
- const failed=()=>{msg.textContent='TradingView недоступен. Обновите экран или выберите «Весь рынок».'};
- const timer=setTimeout(failed,12000);
- try{
-  await import('https://widgets.tradingview-widget.com/w/en/tv-tickers.js');
-  await customElements.whenDefined('tv-tickers');
-  clearTimeout(timer);msg.hidden=true;widget.hidden=false;
- }catch{clearTimeout(timer);failed()}
- <\/script></body></html>`;
+ // The quote stream requires a real provider origin. Load only the public
+ // widget in the third-party frame, keeping vendor code out of the app.
+ const quotes='https://www.tradingview-widget.com/embed-widget/market-quotes/?locale=ru#'+encodeURIComponent(JSON.stringify({
+  width:'100%',height:'100%',showSymbolLogo:false,locale:'ru',
+  symbolsGroups:[{name:'Доминация и капитализация',symbols:[
+   {name:'CRYPTOCAP:BTC.D',displayName:'BTC.D, %'},
+   {name:'CRYPTOCAP:USDT.D',displayName:'USDT.D, %'},
+   {name:'CRYPTOCAP:TOTAL3',displayName:'TOTAL3, $'}
+  ]}],colorTheme:'dark',isTransparent:true,support_host:'https://www.tradingview.com'
+ }));
  let tvMode=true,mounted=false,manualAt=-Infinity;
  function syncWidget(){
   const wanted=tvMode&&!document.hidden&&active();
   if(wanted===mounted)return;
-  by('TvFrame').srcdoc=wanted?quotes:'';
+  const frame=by('TvFrame');
+  if(wanted)frame.src=quotes;else frame.removeAttribute('src');
   mounted=wanted;
  }
  function switchMode(tv){
