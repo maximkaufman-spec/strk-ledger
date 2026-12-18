@@ -919,7 +919,7 @@ async function refreshZkPrice(){
 }
 function updateZkStatus(){
  const fresh=zkLive.price!==null&&zkFresh(zkLive.eventAt,zkLive.source);
- const balance=zkLive.balanceFailed?' · баланс не обновлён':zkLive.balance===null?' · загрузка баланса':Date.now()-zkLive.balanceAt>15000?' · баланс не обновлён':'';
+ const balance=!watch?'':zkLive.balanceFailed?' · баланс не обновлён':zkLive.balance===null?' · загрузка баланса':Date.now()-zkLive.balanceAt>15000?' · баланс не обновлён':'';
  const label=zkLive.source==='coingecko'?'CoinGecko · резерв':zkLive.source==='ws'?'Binance · WebSocket':'Binance · REST';
  zkFeed.textContent=(zkLive.price===null?'ZK · нет подтверждённой цены':!fresh?label+' · цена устарела':zkWsHealthy()?'Binance · LIVE · проверка 2 с':label+(zkLive.failed?' · повтор запроса':' · проверка 2 с'))+balance;
  const row=document.querySelector('[data-symbol="ZK"]');
