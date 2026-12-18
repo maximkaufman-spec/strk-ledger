@@ -1,0 +1,11 @@
+{
+  "name": "Quanta Portfolio",
+  "short_name": "Quanta",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "ru",
+  "background_color": "#020207",
+  "theme_color": "#020207"
+}
